@@ -5,6 +5,7 @@ import { registerCodeCanvasBlocks } from '../blockly/blocks';
 import { CODECANVAS_TOOLBOX } from '../blockly/toolbox';
 
 interface BlocklyWorkspaceProps {
+  projectId: string;
   spriteId: string;
   workspaceState: Record<string, unknown> | null;
   onChange: (state: Record<string, unknown>) => void;
@@ -12,6 +13,7 @@ interface BlocklyWorkspaceProps {
 }
 
 export const BlocklyWorkspace: React.FC<BlocklyWorkspaceProps> = ({
+  projectId,
   spriteId,
   workspaceState,
   onChange,
@@ -21,6 +23,8 @@ export const BlocklyWorkspace: React.FC<BlocklyWorkspaceProps> = ({
   const isLoadingRef = useRef(false);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const workspaceStateRef = useRef(workspaceState);
+  workspaceStateRef.current = workspaceState;
 
   useEffect(() => {
     registerCodeCanvasBlocks();
@@ -74,22 +78,23 @@ export const BlocklyWorkspace: React.FC<BlocklyWorkspaceProps> = ({
     };
   }, [workspaceRef]);
 
-  // Load workspace state when switching sprites or loading a project
+  // Load workspace state only when switching sprites or loading a different project
   useEffect(() => {
     const ws = workspaceRef.current;
     if (!ws) return;
     isLoadingRef.current = true;
     try {
       ws.clear();
-      if (workspaceState && Object.keys(workspaceState).length > 0) {
-        Blockly.serialization.workspaces.load(workspaceState, ws);
+      const stateToLoad = workspaceStateRef.current;
+      if (stateToLoad && Object.keys(stateToLoad).length > 0) {
+        Blockly.serialization.workspaces.load(stateToLoad, ws);
       }
     } catch (err) {
       console.error('Failed to load workspace state:', err);
     } finally {
       isLoadingRef.current = false;
     }
-  }, [spriteId, workspaceState, workspaceRef]);
+  }, [projectId, spriteId, workspaceRef]);
 
   const handleZoomIn = () => workspaceRef.current?.zoomCenter(1);
   const handleZoomOut = () => workspaceRef.current?.zoomCenter(-1);

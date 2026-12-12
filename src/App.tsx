@@ -265,6 +265,7 @@ export function App() {
         <section className="lg:col-span-8 min-h-[380px] h-full">
           {activeSprite && (
             <BlocklyWorkspace
+              projectId={project.id}
               spriteId={activeSprite.id}
               workspaceState={activeSprite.workspaceState}
               workspaceRef={workspaceRef}
